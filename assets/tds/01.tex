@@ -1,63 +1,225 @@
-\section{Le problème de découpage en cliques}\label{sec:dm1-fpt}
+\section{Devoir Maison : Algorithmes FPT}\label{sec:dm1-fpt}
 
-On rappelle l'énoncé du problème suivant de découpage en cliques : 
+% --- Rappel / Consignes générales ---
+Ce travail peut être rendu sous pourme manuscrite ou en pourmat numérique (latex). 
+Le soin de la rédaction et la précision de l'argumentation seront pris en compte dans l'évaluation. 
+On pourra éventuellement utiliser des résultats de cours sans avoir à les re-démontrer, maest unettention à bien y faire référence avec soin. 
+Il est conseillé de faire l'exercice 1 avant l'exercice 2.
 
-\begin{cleanalgoenonce}{Découpage en Cliques (DC)}[][alg:enonceDC]
-    \kw{Entrée:} \(G = (V, E)\) un graphe avec \(n\) sommets \\
-    \kw{Paramètre:} \(k\in\bb N\)\\
-    \kw{Question:} existe-t-il un ensemble \(X \subseteq V\) de sommets de taille \(k\) tel que \(G - X\) est une union disjointe de cliques
+\vspace{1cm}
 
+Dans les deux premiers exercices, on s'intéresse au problème suivant appelé \textsc{Découpage en cliques} (\algo{DC}) :
+
+\begin{cleanalgoenonce}{Découpage en Cliques (\algo{DC})}[][alg:enonceDC]
+    \kw{Entrée:} un graphe \(G = (V, E)\) avec \(n\) sommets,\\
+    \kw{Paramètre:} un entier \(k\),\\
+    \kw{Question:} existe-t-il un ensemble \(X \subseteq V\) de sommets de taille \(k\) tel que \(G - X\) est une union disjointe de cliques ?
 \end{cleanalgoenonce}
 
+% ==============================================================================
+% EXERCICE 1
+% ==============================================================================
 \begin{td-exo}[Découpage en cliques par branchement]
-    Étant donn\'e un graphe \(G=(V,E)\) \`a \(n\) sommets et un entier \(k\), le probl\`eme \textsc{Découpage en cliques} (\textsc{DC}) consiste \`a d\'eterminer s'il existe un ensemble \(X \subseteq V\) de taille \(k\) tel que \(G - X\) soit une union disjointe de cliques.
+    Dans cet exercice on s'intéresse à un algorithme pour \algo{DC} basé sur une stratégie de branchement.
     \begin{enumerate}[label=\alph*)]
-        \item\label{q1} Démontrer qu'un graphe est une union disjointe de cliques si et seulement si pour tout triplet de sommets \(u_1, u_2, u_3\), \(u_1 u_2 \in E\) et \(u_2 u_3 \in E\) implique \(u_1 u_3 \in E\).
-        \item En déduire un algorithme en temps \(3^k n^{O(1)}\) pour \textsc{DC}.
+        \item\label{exo1:qa} Démontrer qu'un graphe est une union disjointe de cliques si et seulement si il n'admet pas le chemin à trois sommets comme sous-graphe induit, c'est-à-dire si pour tout triplet de sommets \(u_1, u_2, u_3\) de \(G\), \(u_1 u_2 \in E\) et \(u_2 u_3 \in E\) implique \(u_1 u_3 \in E\).
+        \item\label{exo1:qb} En déduire un algorithme en temps \(3^k n^{O(1)}\) pour \algo{DC}.
+    \end{enumerate}
+\end{td-exo}
+
+\begin{td-sol}
+    \begin{enumerate}
+        \item On prouve les deux sens de l'implication.
+
+\((\Rightarrow)\) Supposons que \(G\) est une union disjointe de cliques.
+
+Soient \(u_1,u_2,u_3\) trois sommets tels que \(u_1u_2\in E\) et \(u_2u_3\in E\).
+
+Comme \(u_1\) et \(u_2\) sont adjacents, ils appartiennent à la même composante connexe. De même, \(u_2\) et \(u_3\) appartiennent à la même composante connexe. Donc, les trois sommets appartiennent à la même composante connexe.
+
+Par hypothèse, chaque composante connexe de \(G\) est une clique. Ainsi, \(u_1u_3\in E\).
+
+\((\Leftarrow)\) Supposons que pour chaque triplet de sommets \(u_1,u_2,u_3\), on ait 
+\begin{equation*}
+    u_1u_2\in E \hspace{2mm}\text{et}\hspace{2mm} u_2u_3\in E \implies u_1u_3\in E.
+\end{equation*}
+
+On montre que chaque composante connexe de \(G\) est une clique.
+
+Soit \(C\) une composante connexe de \(G\), et \(x,y\in C\) deux sommets distincts.
+
+Comme \(C\) est connexe, il existe un chemin
+\[
+P=(p_0,p_1,\ldots,p_m)
+\]
+such that \(p_0=x\) et \(p_m=y\).
+
+We prove by induction that \(xp_i\in E\) pour chaque \(i\in{1,\ldots,m}\).
+
+Base case: Comme \(p_0=x\), the first edge de the path gives \(xp_1\in E\).
+
+Inductive step: Supposons que \(xp_i\in E\) pour some \(i<m\). Comme \(p_ip_{i+1}\in E\), the assumed property implies that \(xp_{i+1}\in E\).
+
+Consequently, by induction, \(xp_m=xy\in E\).
+
+Comme \(x\) et \(y\) were arbitrary distinct sommets de \(C\), chaque pair de distinct sommets in \(C\) est unedjacent. Hence, \(C\) est une clique.
+
+This holds pour chaque composante connexe de \(G\). Ainsi, \(G\) est une union disjointe de cliques.
+
+We have proved the desired equivalence. \(\square\)
+
+        \item We construct a branching algorithm based on the characterisation proved in Exercise 1(a).
+
+First, observe that a graph is not a disjoint union de cliques if et only if it contains an induced path on trois sommets, denoted by \(P_3\). Such a path consists de trois sommets \(a,b,c\) satisfying
+\[
+ab,bc\in E
+\qquad\text{et}\qquad
+ac\notin E.
+\]
+
+Supposons que the current graph contains such an induced \(P_3\). Any valid deletion set must contain at least one de its trois sommets. Indeed, otherwise, the induced \(P_3\) would remain in the graph after the deletions, contradicting the required property.
+
+This observation gives rise à la following branching algorithm:
+
+1. Find an induced \(P_3\) in the current graph.
+2. If no such path exists, return **YES**, Comme the graph est unelready a disjoint union de cliques.
+3. If an induced \(P_3\) exists et \(k=0\), return **NO**.
+4. Otherwise, let \(a,b,c\) be the sommets de an induced \(P_3\). Branch into trois recursive calls, respectively deleting \(a\), \(b\), or \(c\), et decreasing the parameter \(k\) by one. Return **YES** if at least one recursive call returns **YES**; otherwise, return **NO**.
+
+The algorithm is correct because chaque valid solution must delete at least one vertex de the selected induced \(P_3\). Consequently, the trois branches cover all possible solutions.
+
+To analyse its running time, note that the branching factor est unet most \(3\), et the depth de the recursion tree est unet most \(k\). Hence, the recursion tree contains at most
+\[
+1+3+\cdots+3^k=O(3^k)
+\]
+nodes.
+
+At each node, we can detect an induced \(P_3\), or determine that none exists, in \(O(n^3)\) time by checking chaque triplet de sommets. Ainsi, the overall running time is
+\[
+O(3^k n^3)=3^k n^{O(1)}.
+\]
+
+Finally, although the algorithm searches pour a deletion set de size at most \(k\), this is equivalent à la requirement de deleting exactly \(k\) sommets (provided \(k\leq n\)): any solution containing fewer than \(k\) sommets can be extended to size \(k\) by deleting arbitrary additional sommets, Comme vertex deletion preserves the property de being a disjoint union de cliques.
+
+Thus, we obtain a \(3^k n^{O(1)}\)-time algorithm pour DC. \(\square\)
+    \end{enumerate}
+    % \begin{enumerate}[label=\alph*)]
+    %     \item On peut raisonner sur une composante connexe et appliquer le raisonnement à toutes les composantes connexes de \(G\).
+    %     \begin{itemize}
+    %         \item \emph{Sens direct :} Si \(G\) est une union disjointe de cliques et \(u_1 u_2, u_2 u_3 \in E\), alors \(u_1, u_2, u_3\) appartiennent \`a la m\^eme composante connexe, donc \`a une m\^eme clique ; par cons\'equent, \(u_1 u_3 \in E\).
+    %         \item \emph{Sens indirect :} Supposons la propri\'et\'e v\'erifi\'ee et soit \(U\) une composante connexe de \(G\). Pour tous \(x, y \in U\), il existe un chemin \(P \colon x = p_0, p_1, \ldots, p_m = y\) dans \(U\) (\(m \ge 1\)). Si \(P = xy\) alors \(U\) pourme bien une clique. Sinon, il existe \(p_i \in P\) tel que \(xp_i \in E\) et \(p_i,p_{i+1}\in E\) (car le chemin a au moins 3 sommets). Par hypothèse, on a donc \(xp_{i+1} \in E\). Cela est vrai pour \(i=1\) et par récurrence immédiate pour tout \(p_i\) du chemin. Ainsi \(xy\in E\) (et pour conséquence, les sommets de \(P\) pourment une clique).
+    %         Chaque composante connexe est donc une clique puisque toute paire de sommets d'une de ces composantes est reliée.
+    %     \end{itemize}
+
+    %     \item L'algorithme r\'ecursif \(\textsc{Algo1DC}(G, k, X)\) (initialis\'e avec \(X = \varnothing\)) proc\`ede ainsi :
+
+
+    %     \begin{cleanalgo}{Algo1DC}[][alg:algo1dc]
+    %         \kw{Entrée:} \(G = (V, E)\) un graphe à \(n\) sommets, \(k\in\bb N\), \(X\) la solution courante, vide si non initialisée \\
+    %         \kw{Sortie:} \var{Vrai} et \(X\) s'il existe un ensemble \(X \subseteq V\) de sommets de taille \(k\) tel que \(G - X\) est une union disjointe de cliques, \var{Faux} sinon\\[4pt]
+    %         {\color{AlgoBorder}\hrule height 0.4pt}\vspace{6pt}
+    %         On parcourt les \(\binom{n}{3}\) triplets \(\{u_1, u_2, u_3\} \subseteq V\) en temps \(O(n^3)\) \`a la recherche d'un triplet violant la propri\'et\'e (par exemple \(u_1 u_2, u_2 u_3 \in E\) et \(u_1 u_3 \notin E\)). \\
+    %         \kw{si} aucun tel triplet n'existe, \kw{alors} \(G\) est une union disjointe de cliques (par~\ref{q1}) : \\
+    %         \I \kw{si} \(|X| \leq k\) \kw{alors} on compl\`ete \(X\) avec \(k - |X|\) sommets de \(G\) (en v\'erifiant \(k \le n\)) \\
+    %         \II \kw{renvoyer} \var{Vrai} avec \(X\)\\
+    %         \I \kw{fin}\\
+    %         \kw{fin}\\[4pt]
+    %         \kw{sinon} toute solution doit supprimer au moins l'un des trois sommets \(u_1, u_2, u_3\)\\
+    %         \I \kw{si} \(k = 0\) \kw{alors} on n'a plus de budget :\\
+    %         \II \kw{renvoyer} \var{Faux}. \\
+    %         \I \kw{sinon} (\(k > 0\)) \kw{alors} on a trouvé un sommet de \(X\) :\\
+    %         \II \kw{renvoyer} \(\bigvee_{i}\textsc{Algo1DC}(G - u_i, k - 1, X \cup \{u_i\})\) pour \(i \in \{1, 2, 3\}\)\\
+    %         \I \kw{fin} \\
+    %         \kw{fin}
+    %     \end{cleanalgo}
+        
+    %     L'arbre de recherche a un degr\'e au plus \(3\) et une prdeondeur au plus \(k\), soit au plus \(\O(3^k)\) n\oe{}uds, chacun trait\'e en temps \(O(n^3)\). La complexit\'e totale est donc en \(3^k n^{O(1)}\).
+
+    %     L'algorithme répond à la question posée par \algo{DC} et renvoie m\^eme la solution si elle existe.
+    % \end{enumerate}
+% \end{td-sol}
+\end{td-sol}
+
+% ==============================================================================
+% EXERCICE 2
+% ==============================================================================
+\begin{td-exo}[Découpage en cliques par compression itérative]
+    Le but de cet exercice est de concevoir un algorithme en temps \(2^k n^{O(1)}\) pour \algo{DC} basé sur la stratégie de la compression itérative. On définit la version disjointe du problème, notée \textsc{DC-disjoint}, de la façon suivante :
+
+    \begin{cleanalgoenonce}{DC-disjoint}[][alg:enonceDCdisjoint]
+        \kw{Entrée:} un graphe \(G = (V, E)\) avec \(n\) sommets, un ensemble \(D\) de sommets tel que \(G - D\) est une union disjointe de cliques ;\\
+        \kw{Paramètre:} un entier \(k\),\\
+        \kw{Question:} existe-t-il un ensemble \(X \subseteq V\) de taille au plus \(k\), tel que \(X \cap D = \emptyset\) et tel que \(G - X\) est une union disjointe de cliques ?
+    \end{cleanalgoenonce}
+
+    \begin{enumerate}[label=\alph*)]
+        \item\label{exo2:qa} Montrer que l'existence d'un algorithme en temps \(n^{O(1)}\) pour \textsc{DC-disjoint} implique l'existence d'un algorithme en temps \(2^k n^{O(1)}\) pour \algo{DC}.
+    \end{enumerate}
+
+    Dans la suite de l'exercice, on construit un algorithme en temps polynomial pour \textsc{DC-disjoint}. Soit \((G, D, k)\) une instance du problème.
+
+    \begin{enumerate}[label=\alph*), resume]
+        \item\label{exo2:qb} Si \(G[D]\) n'est pas une union disjointe de cliques, que peut-on conclure quant à l'instance \((G, D, k)\) ?
+    \end{enumerate}
+
+    Dans la suite de l'exercice, on fera donc l'hypothèse que \(G[D]\) est une union disjointe de cliques. On commence par donner les deux règles de réduction suivantes :
+    \begin{description}
+        \item[Règle R1 :] S'il existe un sommet \(x\) de \(V \setminus D\) qui est adjacent à deux sommets appartenant à au moins deux cliques distinctes de \(G[D]\) alors supprimer \(x\) et diminuer \(k\) de \(1\).
+        \item[Règle R2 :] S'il existe un sommet \(x\) de \(V \setminus D\) qui est incident à certains, mais pas tous les sommets d'une même clique de \(G[D]\), alors supprimer \(x\) et diminuer \(k\) de \(1\).
+    \end{description}
+
+    \begin{enumerate}[label=\alph*), resume]
+        \item\label{exo2:qc} Montrer que les règles de réduction R1 et R2 sont sûres et peuvent être implémentées en temps polynomial.
+        \item\label{exo2:qd} Montrer que si les règles R1 et R2 ne sont pas applicables à l'instance \((G, D, k)\), alors résoudre cette instance revient à trouver un couplage de poids maximum dans un certain graphe biparti pondéré à définir. \emph{Indication :} pour chaque clique de \(G - D\) partitionner ses sommets en différents groupes en fonction de leur adjacence avec \(G[D]\).
+        \item\label{exo2:qe} Conclure.
     \end{enumerate}
 \end{td-exo}
 
 \begin{td-sol}
     \begin{enumerate}[label=\alph*)]
-        \item On peut raisonner sur une composante connexe et appliquer le raisonnement à toutes les composantes connexes de \(G\).
-        \begin{itemize}
-            \item \emph{Sens direct :} Si \(G\) est une union disjointe de cliques et \(u_1 u_2, u_2 u_3 \in E\), alors \(u_1, u_2, u_3\) appartiennent \`a la m\^eme composante connexe, donc \`a une m\^eme clique ; par cons\'equent, \(u_1 u_3 \in E\).
-            \item \emph{Sens indirect :} Supposons la propri\'et\'e v\'erifi\'ee et soit \(U\) une composante connexe de \(G\). Pour tous \(x, y \in U\), il existe un chemin \(P \colon x = p_0, p_1, \ldots, p_m = y\) dans \(U\) (\(m \ge 1\)). Si \(P = xy\) alors \(U\) forme bien une clique. Sinon, il existe \(p_i \in P\) tel que \(xp_i \in E\) et \(p_i,p_{i+1}\in E\) (car le chemin a au moins 3 sommets). Par hypothèse, on a donc \(xp_{i+1} \in E\). Cela est vrai pour \(i=1\) et par récurrence immédiate pour tout \(p_i\) du chemin. Ainsi \(xy\in E\) (et pour conséquence, les sommets de \(P\) forment une clique).
-            Chaque composante connexe est donc une clique puisque toute paire de sommets d'une de ces composantes est reliée.
-        \end{itemize}
-
-        \item L'algorithme r\'ecursif \(\textsc{Algo1DC}(G, k, X)\) (initialis\'e avec \(X = \varnothing\)) proc\`ede ainsi :
-
-
-        \begin{cleanalgo}{Algo1DC}[][alg:algo1dc]
-            \kw{Entrée:} \(G = (V, E)\) un graphe à \(n\) sommets, \(k\in\bb N\), \(X\) la solution courante, vide si non initialisée \\
-            \kw{Sortie:} \var{Vrai} et \(X\) s'il existe un ensemble \(X \subseteq V\) de sommets de taille \(k\) tel que \(G - X\) est une union disjointe de cliques, \var{Faux} sinon\\[4pt]
-            {\color{AlgoBorder}\hrule height 0.4pt}\vspace{6pt}
-            On parcourt les \(\binom{n}{3}\) triplets \(\{u_1, u_2, u_3\} \subseteq V\) en temps \(O(n^3)\) \`a la recherche d'un triplet violant la propri\'et\'e (par exemple \(u_1 u_2, u_2 u_3 \in E\) et \(u_1 u_3 \notin E\)). \\
-            \kw{si} aucun tel triplet n'existe, \kw{alors} \(G\) est une union disjointe de cliques (par~\ref{q1}) : \\
-            \I \kw{si} \(|X| \leq k\) \kw{alors} on compl\`ete \(X\) avec \(k - |X|\) sommets de \(G\) (en v\'erifiant \(k \le n\)) \\
-            \II \kw{renvoyer} \var{Vrai} avec \(X\)\\
-            \I \kw{fin}\\
-            \kw{fin}\\[4pt]
-            \kw{sinon} toute solution doit supprimer au moins l'un des trois sommets \(u_1, u_2, u_3\)\\
-            \I \kw{si} \(k = 0\) \kw{alors} on n'a plus de budget :\\
-            \II \kw{renvoyer} \var{Faux}. \\
-            \I \kw{sinon} (\(k > 0\)) \kw{alors} on a trouvé un sommet de \(X\) :\\
-            \II \kw{renvoyer} \(\bigvee_{i}\textsc{Algo1DC}(G - u_i, k - 1, X \cup \{u_i\})\) pour \(i \in \{1, 2, 3\}\)\\
-            \I \kw{fin} \\
-            \kw{fin}
-        \end{cleanalgo}
-        
-        L'arbre de recherche a un degr\'e au plus \(3\) et une profondeur au plus \(k\), soit au plus \(\O(3^k)\) n\oe{}uds, chacun trait\'e en temps \(O(n^3)\). La complexit\'e totale est donc en \(3^k n^{O(1)}\).
-
-        L'algorithme répond à la question posée par \algo{DC} et renvoie m\^eme la solution si elle existe.
+        \item % [Solution de la question a]
+        \item % [Solution de la question b]
+        \item % [Solution de la question c]
+        \item % [Solution de la question d]
+        \item % [Solution de la question e]
     \end{enumerate}
 \end{td-sol}
 
-\begin{td-exo}[Découpage en cliques par compression itérative]
-    \'Etant donn\'es un graphe \(G=(V,E)\) \`a \(n\) sommets, un ensemble \(D \subseteq V\) tel que \(G - D\) soit une union disjointe de cliques, et un entier \(k\), le probl\`eme \textsc{DC-disjoint} demande s'il existe \(X \subseteq V\) de taille au plus \(k\) tel que \(X \cap D = \emptyset\) et \(G - X\) soit une union disjointe de cliques.
+% ==============================================================================
+% EXERCICE 3
+% ==============================================================================
+\begin{td-exo}[Réduction paramétrée de \textsc{Clique} vers \textsc{List Coloring}]
+    Le but est de construire une réduction paramétrée de \textsc{Clique} vers \textsc{List Coloring} (coloration par listes), paramétré par la taille minimum d'un vertex cover. Dans ce dernier problème, on donne un graphe \(H\) et, pour chaque sommet \(v\), une liste \(L(v)\) de couleurs autorisées. On cherche une coloration \(\gamma\) telle que \(\gamma(v) \in L(v)\) pour tout \(v\) et \(\gamma(u) \neq \gamma(v)\) pour toute arête \(uv\). Soit \(K\) un vertex cover de \(H\) ; le paramètre est \(p = |K|\). On s'intéresse en particulier au cas où \(K\) est minimum : le paramètre est alors \(\tau(H)\) la taille minimum d'un vertex cover. Le nombre de couleurs n'est pas borné.
+
+    Partons d'une instance \((G = (V, E), k)\) de \textsc{Clique}, avec \(1 \le k \le |V|\). On construit \(H\) ainsi :
+    \begin{itemize}
+        \item Créer \(k\) sommets indépendants \(s_1, \dots, s_k\), avec \(L(s_i) = \{(i, u) : u \in V\}\).
+        \item Pour chaque \(i < j\) et chaque couple \((u, v) \in V^2\) tel que \(u = v\) ou \(uv \notin E\), créer un sommet \(z_{i,j,u,v}\) adjacent uniquement à \(s_i\) et \(s_j\) avec liste \(\{(i, u), (j, v)\}\).
+    \end{itemize}
+    Il n'y a pas d'autres sommets ni d'autres arêtes ; on pose \(K = \{s_1, \dots, s_k\}\).
+
     \begin{enumerate}
-        \item Montrer qu'un algorithme en temps \(n^{O(1)}\) pour \textsc{DC-disjoint} implique un algorithme en temps \(2^k n^{O(1)}\) pour \textsc{DC}.
+        \item\label{exo3:q1} Les couleurs des \(s_i\) étant fixées, montrer que le sommet \(z_{i,j,u,v}\) peut être colorié si et seulement si l'on n'a pas simultanément \(\gamma(s_i) = (i, u)\) et \(\gamma(s_j) = (j, v)\).
+        \item\label{exo3:q2} Montrer que \(H\) admet une coloration respectant les listes si et seulement si \(G\) contient une clique de taille \(k\).
+        \item\label{exo3:q3} Vérifier que \(K\) couvre toutes les arêtes, borner la taille et le temps de la construction, puis conclure qu'il s'agit d'une réduction paramétrée pour le paramètre \(\tau(H)\). En déduire une conclusion de difficulté.
+        \item\label{exo3:q4} Le problème \textsc{List Coloring} paramétré par le nombre de couleurs admet-il un algorithme FPT ? XP ? On entend ici le nombre total de couleurs disponibles, soit \(q = \left|\bigcup_{v \in V(H)} L(v)\right|\).
+    \end{enumerate}
+\end{td-exo}
+
+\begin{td-sol}
+    \begin{enumerate}
+        \item % [Solution de la question 1]
+        \item % [Solution de la question 2]
+        \item % [Solution de la question 3]
+        \item % [Solution de la question 4]
+    \end{enumerate}
+\end{td-sol}
+
+
+\begin{td-exo}[Découpage en cliques par compression itérative]
+    \'Etant donn\'es un graphe \(G=(V,E)\) \`a \(n\) sommets, un ensemble \(D \subseteq V\) tel que \(G - D\) soit une union disjointe de cliques, et un entier \(k\), le probl\`eme \textsc{DC-disjoint} demete s'il existe \(X \subseteq V\) de taille au plus \(k\) tel que \(X \cap D = \emptyset\) et \(G - X\) soit une union disjointe de cliques.
+    \begin{enumerate}
+        \item Montrer qu'un algorithme en temps \(n^{O(1)}\) pour \textsc{DC-disjoint} implique un algorithme en temps \(2^k n^{O(1)}\) pour \algo{DC}.
         \item Si \(G[D]\) n'est pas une union disjointe de cliques, que conclure sur \((G, D, k)\) ?
         \item Montrer que les r\`egles \textsc{R1} et \textsc{R2} sont s\^ures et s'appliquent en temps polynomial.
         \item Montrer que si \textsc{R1} et \textsc{R2} ne s'appliquent plus, l'instance se ram\`ene \`a un couplage de poids maximum dans un graphe biparti pond\'er\'e.
@@ -67,68 +229,382 @@ On rappelle l'énoncé du problème suivant de découpage en cliques :
 
 \begin{td-sol}
     \begin{enumerate}
-        \item Soit \(v_1, \ldots, v_n\) un ordre arbitraire sur \(V\) et \(G_i = G[\{v_1, \ldots, v_i\}]\).
-        Pour \(i = \min(n, k+1)\), on peut deviner une solution initiale (ou traiter le cas \(n \le k\)).
-        En passant de \(G_i\) \`a \(G_{i+1}\) avec une solution \(S_i\) de taille au plus \(k\) pour \(G_i\), l'ensemble \(D_i = S_i \cup \{v_{i+1}\}\) v\'erifie \(|D_i| \le k + 1\) et \(G_{i+1} - D_i\) est une union disjointe de cliques.
-        Pour trouver une solution \(X\) de taille au plus \(k\) dans \(G_{i+1}\), on \'enum\`ere les \(2^{|D_i|} \le 2^{k+1}\) sous-ensembles \(Y \subseteq D_i\) (candidats pour \(X \cap D_i\)) : on pose \(D'_i = D_i \setminus Y\) et on r\'esout \textsc{DC-disjoint} sur \((G_{i+1} - Y, D'_i, k - |Y|)\).
-        \item Comme \(X \cap D = \emptyset\), aucun sommet de \(D\) ne peut \^etre supprim\'e ; si \(G[D]\) n'est pas une union disjointe de cliques, il ne le sera toujours pas dans \(G - X\). L'instance \((G, D, k)\) est donc une instance qui renverra toujours \textsc{Faux}.
-        \item On rappelle qu'une r\`egle \(R\) transformant \(I = (G, D, k)\) en \(I' = (G', D', k')\) est s\^ure si \(I\) est positive si et seulement si \(I'\) l'est. 
-        
-        \begin{enumerate}
-            \item Commencons par montrer que \(R1\) est sure.
-            On pose \(I = (G, D, k)\). Soit \(x\) un sommet de \(V \setminus D\) adjacent à deux sommets appartenant à deux cliques distinctes de \(G[D]\). En appliquant \(R1\) sur ce sommet \(x\), on obtient une instance \(I' = (G', D', k')\) avec les transformations suivantes :
-            \begin{equation*}
-                \begin{aligned}
-                    G' &= G \setminus \{x\} \\
-                    D' &= D \text{, car } x\notin D \\
-                    k' &= k - 1
-                \end{aligned}
-            \end{equation*}
-            Supposons qu'il existe \(X \subseteq V\) de taille au plus \(k\) tel que \(X \cap D = \varnothing\) et tel que \(G - X\) est une union disjointe de cliques.
-            Si \(x \notin X\) alors \(G - X\) n'est pas une union disjointe de cliques, car \(x\) relie deux cliques disjointes (sauf en \(x\)). Donc \(x\in X\). Alors, \(X' = X \setminus \{x\}\) est de taille \(|X'| = k-1\) et comme \(X \cap D = \varnothing, X' \cap D = \varnothing\). Reste à vérifier que \(G' - X'\) est une union disjointe de cliques.
+        \item On montre que a polynomial-time algorithm pour DC-disjoint yields an algorithm pour DC with running time \(2^k n^{O(1)}\).
 
-            On sait que \(G - X\) est une union disjointe de cliques par hypothèse, alors \(G' - X\) aussi. Comme \(x \notin G'\), on a bien que \(G' - X'\) est une union disjointe de cliques. Le sens direct est vérifié.
+Let \(v_1,\ldots,v_n\) be an arbitrary ordering de the sommets de \(G\). pour chaque \(i\in\{0,\ldots,n\}\), let
+\[
+G_i=G[\{v_1,\ldots,v_i\}],
+\]
+where \(G_0\) is the empty graph.
 
-            Supposons maintenant qu'après application de \(R1\), on obtienne une instance \(I' = (G', D', k')\) qui admet une solution \(X'\) de taille au plus \(k'\). On pose alors \(G = G' \cup \{x\}\) où \(x\) est le sommet auquel on a appliqué \(R1\), \(D = D'\) et \(k = k' + 1\). Il est alors clair qu'en posant \(X = X' \cup \{x\}\), on obtient une solution à l'instance \(I = (G, D, k)\). La règle \(R1\) est donc sure.
+We construct a solution \(X_i\) pour each \(G_i\), satisfying
+\[
+|X_i|\leq k
+\qquad\text{et}\qquad
+G_i-X_i\text{ est une union disjointe de cliques}.
+\]
 
-            \item Montrons que \(R2\) est sure.
-            On pose \(I = (G, D, k)\). Soit \(x\) un sommet de \(V \setminus D\) incident à certains mais pas tous les sommets d'une meme clique de \(G[D]\).
-            En appliquant \(R2\) sur ce sommet \(x\), on obtient une instance \(I' = (G', D', k')\) avec les transformations suivantes :
-            \begin{equation*}
-                \begin{aligned}
-                    G' &= G \setminus \{x\} \\
-                    D' &= D \text{, car } x\notin D \\
-                    k' &= k - 1.
-                \end{aligned}
-            \end{equation*}
-            La preuve du sens direct est identique à celle pour la règle \(R1\). On montre donc le sens indirect.
+Initially, we take \(X_0=\varnothing\), which est une valid solution pour \(G_0\).
 
-            Supposons qu'après application de \(R2\), on obtienne une instance \(I' = (G', D', k')\) qui admet une solution \(X'\) de taille au plus \(k'\). On pose alors \(G = G' \cup \{x\}\) où \(x\) est le sommet auquel on a appliqué \(R2\), \(D = D'\) et \(k = k' + 1\). Il est alors clair qu'en posant \(X = X' \cup \{x\}\), on obtient une solution à l'instance \(I = (G, D, k)\). La règle \(R2\) est donc sure.
-        \end{enumerate}
-        
-        \item Construisons un algorithme qui permet d'appliquer les règles \(R1\) et \(R2\) en temps polynomial (en \(n\)).
+**Iterative step.** Supposons que we have constructed a solution \(X_i\) pour \(G_i\). When adding the next vertex \(v_{i+1}\), define
+\[
+S_i=X_i\cup\{v_{i+1}\}.
+\]
+We have
+\[
+|S_i|\leq k+1
+\]
+et
+\[
+G_{i+1}-S_i=G_i-X_i,
+\]
+which est une union disjointe de cliques.
 
-        \begin{cleanalgo}{ApplicationRegles}[][alg:algo2regles]
-            \kw{Entrée:} \(I = (G, D, k)\) avec \(G = (V, E)\) un graphe à \(n\) sommets, \(D\) un ensemble de sommets de \(G\) tel que \(G - D\) est une union disjointe de cliques, \(k\in\bb N\) \\
-            \kw{Sortie:} \(I' = (G', D, k')\) l'instance \(I\) après application des règles \(R1,R2\) définies plus haut\\[4pt]
-            {\color{AlgoBorder}\hrule height 0.4pt}\vspace{6pt}
-            On parcourt chaque sommet \(x\) de \(V \setminus D\) et on regarde ses voisins.\\
-            \kw{si} on peut appliquer \(R1\), \kw{alors} \(x\in X\) \\
-            \I \kw{renvoyer} \(ApplicationRegles(I = (G \setminus x, D, k-1))\)\\
-            \kw{si} on peut appliquer \(R2\), \kw{alors} \(x\in X\) \\
-            \I \kw{renvoyer} \(ApplicationRegles(I = (G \setminus x, D, k-1))\)\\
-            \kw{sinon} il n'existe aucun sommet sur lequel appliquer une règle\\
-            \I \kw{si} \(k \geq 0\) \kw{alors} on a gagné \\
-            \II \kw{renvoyer} \var{Vrai} \\
-            \I \kw{sinon} on a dépassé le budget \\
-            \II \kw{renvoyer} \var{Faux} \\
-            \I \kw{fin} \\
-            \kw{fin}
-        \end{cleanalgo}
-        Etudions la complexité de cet algorithme. Parcourir tous les sommets se fait en \(\O(n)\). Vérifier l'applicabilité d'une règle se fait en regardant le voisinage du sommet, faire l'intersection avec \(D\) et regarder si tous les sommets habitent dans une même composante connexe (dans quel cas on va vérifier l'applicabilité de la règle \(R2\) en temps \(\O(n)\)) ou non, dans quel cas on applique \(R1\). Tout cela se fait donc en \(\O(n^c)\) avec au plus \(c \leq 3\). A chaque fois qu'on applique une règle, on diminue \(k\) strictement, donc on a une complexité en \(k\cdot\O(n^c)\) soit un temps polynomial en \(n\).
+However, \(S_i\) may contain \(k+1\) sommets, so it may not be a valid solution pour \(G_{i+1}\). We Ainsi use the DC-disjoint algorithm to compress this solution.
 
-        \item \emph{a faire}
-        
-        \item \emph{\`A compl\'eter : assemblage de la r\'esolution polynomiale de \textsc{DC-disjoint} et de la compression it\'erative en temps \(2^k n^{O(1)}\) (en ajustant la taille de \(X\) \`a \(k\) si n\'ecessaire).}
+pour chaque subset \(Y\subseteq S_i\), we construct the following instance de DC-disjoint:
+\[
+G'=G_{i+1}-Y,\qquad
+D'=S_i\setminus Y,\qquad
+k'=k-|Y|.
+\]
+
+This est une valid instance because
+\[
+\begin{aligned}
+G'-D'
+&=(G_{i+1}-Y)-(S_i\setminus Y)\\
+&=G_{i+1}-S_i\\
+&=G_i-X_i,
+\end{aligned}
+\]
+which est une union disjointe de cliques.
+
+We run the polynomial-time DC-disjoint algorithm on each de these instances. If it returns a solution \(Z\), we define
+\[
+X_{i+1}=Y\cup Z.
+\]
+
+Comme \(Z\cap D'=\varnothing\), et \(Y\cap D'=\varnothing\), the sets \(Y\) et \(Z\) are disjoint. Ainsi,
+\[
+|X_{i+1}|=|Y|+|Z|\leq |Y|+(k-|Y|)=k.
+\]
+Furthermore,
+\[
+G_{i+1}-X_{i+1}=(G_{i+1}-Y)-Z,
+\]
+which est une union disjointe de cliques. Hence, \(X_{i+1}\) est une valid solution pour \(G_{i+1}\).
+
+**Correctness.** On montre que this procedure finds a solution pour \(G_{i+1}\) whenever one exists.
+
+Supposons que \(X^*\) est une solution pour \(G_{i+1}\), with \(|X^*|\leq k\). Comme we enumerate chaque subset de \(S_i\), we will consider the particular choice
+\[
+Y=X^*\cap S_i.
+\]
+Let
+\[
+Z=X^*\setminus Y.
+\]
+By construction, \(Z\cap D'=\varnothing\). Moreover,
+\[
+|Z|=|X^*|-|Y|\leq k-|Y|=k',
+\]
+et
+\[
+(G_{i+1}-Y)-Z=G_{i+1}-X^*,
+\]
+which est une union disjointe de cliques.
+
+Thus, \(Z\) est une valid solution pour the corresponding DC-disjoint instance. Consequently, the algorithm will find a solution pour at least one de the guesses \(Y\).
+
+Conversely, as shown above, any solution returned by DC-disjoint gives a valid solution de size at most \(k\) pour \(G_{i+1}\).
+
+Ainsi, our procedure correctly determines whether \(G_{i+1}\) admits a solution de size at most \(k\), et constructs one whenever it exists.
+
+If no guess yields a solution, then \(G_{i+1}\) has no solution de size at most \(k\). In this case, the original instance est unelso a NO-instance, Comme any solution pour \(G\) would restrict to a solution pour \(G_{i+1}\).
+
+**Running time.** Comme \(|S_i|\leq k+1\), we enumerate at most
+\[
+2^{k+1}=O(2^k)
+\]
+subsets \(Y\). Each corresponding DC-disjoint instance can be solved in polynomial time. We perpourm this procedure pour at most \(n\) iterations.
+
+Hence, the total running time is
+\[
+O(2^k\cdot n\cdot n^{O(1)})
+=2^k n^{O(1)}.
+\]
+
+Finally, as in Exercise 1(b), searching pour a solution de size at most \(k\) is equivalent to searching pour one de size exactly \(k\), provided \(k\leq n\), Comme additional arbitrary sommets can be deleted without destroying the property.
+
+We have Ainsi obtained a \(2^k n^{O(1)}\)-time algorithm pour DC, assuming a polynomial-time algorithm pour DC-disjoint. \(\square\)
+
+        \item Supposons que \(G[D]\) is not a disjoint union de cliques.
+
+By Exercise 1(a), \(G[D]\) contains an induced path on trois sommets, say \(a,b,c\), such that
+\[
+ab,bc\in E
+\qquad\text{et}\qquad
+ac\notin E.
+\]
+
+Consider any cetidate solution \(X\) pour the DC-disjoint instance. By definition, \(X\cap D=\varnothing\). Ainsi, none de \(a,b,c\) can appartiennent to \(X\).
+
+Consequently, the induced subgraph de \(G-X\) on \(\{a,b,c\}\) is still an induced \(P_3\), Comme deleting other sommets does not change the edges between these trois sommets.
+
+By Exercise 1(a), \(G-X\) cannot be a disjoint union de cliques.
+
+Thus, no valid solution exists, et the instance est une NO-instance. \(\square\)
+        \item Throughout this exercise, we assume that \(G[D]\) est une union disjointe de cliques, as established in Exercise 2(b).
+
+On montre que both reduction rules are safe. Recall that a reduction rule is safe if the original instance est une YES-instance if et only if the reduced instance est une YES-instance.
+
+**Reduction rule R1.** If there exists a vertex \(x\in V\setminus D\) adjacent to sommets in at least two distinct cliques de \(G[D]\), delete \(x\) et decrease \(k\) by one.
+
+**Prode de safety.**
+
+Let \(A\) et \(B\) be two distinct cliques de \(G[D]\) containing neighbours de \(x\). Choose
+\[
+a\in A\cap N(x),\qquad b\in B\cap N(x).
+\]
+Comme \(A\) et \(B\) are distinct composante connexes de \(G[D]\), we have \(ab\notin E\). Ainsi, \(a-x-b\) est unen induced \(P_3\).
+
+Comme chaque valid solution \(X\) satisfies \(X\cap D=\varnothing\), neither \(a\) nor \(b\) can be deleted. Consequently, chaque valid solution must contain \(x\).
+
+Let the reduced instance be
+\[
+(G-x,D,k-1).
+\]
+
+If \(X\) est une solution pour the original instance, then \(X'=X\setminus\{x\}\) est une solution pour the reduced instance, with \(|X'|\leq k-1\).
+
+Conversely, if \(X'\) est une solution pour the reduced instance, then
+\[
+X=X'\cup\{x\}
+\]
+est une solution pour the original instance, with \(|X|\leq k\), Comme
+\[
+G-X=(G-x)-X'.
+\]
+
+Thus, the original instance est une YES-instance if et only if the reduced instance est une YES-instance. Hence, R1 is safe. \(\square\)
+
+**Reduction rule R2.** If there exists a vertex \(x\in V\setminus D\) adjacent to some but not all sommets de a clique \(C\) de \(G[D]\), delete \(x\) et decrease \(k\) by one.
+
+**Prode de safety.**
+
+Comme \(x\) est unedjacent to some but not all sommets de \(C\), we can choose
+\[
+a\in C\cap N(x),\qquad b\in C\setminus N(x).
+\]
+Because \(C\) est une clique, \(ab\in E\). Moreover, \(xa\in E\) et \(xb\notin E\). Ainsi, \(x-a-b\) est unen induced \(P_3\).
+
+Again, Comme chaque valid solution \(X\) satisfies \(X\cap D=\varnothing\), neither \(a\) nor \(b\) can be deleted. Thus, chaque valid solution must contain \(x\).
+
+Let the reduced instance be
+\[
+(G-x,D,k-1).
+\]
+
+If \(X\) est une solution pour the original instance, then \(X'=X\setminus\{x\}\) est une solution pour the reduced instance.
+
+Conversely, if \(X'\) est une solution pour the reduced instance, then \(X=X'\cup\{x\}\) est une solution pour the original instance, Comme
+\[
+G-X=(G-x)-X'.
+\]
+
+Ainsi, the original instance est une YES-instance if et only if the reduced instance est une YES-instance. Hence, R2 is safe. \(\square\)
+
+        \item Let \(A_1,\ldots,A_p\) be the composante connexes de \(G[D]\), et let \(B_1,\ldots,B_q\) be the composante connexes de \(G-D\). By the promise de the DC-disjoint problem, each \(B_j\) est une clique. Moreover, by the previous reduction rules, chaque vertex \(x\in V\setminus D\) is either adjacent to no vertex de \(D\), or adjacent to chaque vertex de exactly one component \(A_i\).
+
+pour chaque \(j\in\{1,\ldots,q\}\), define
+\[
+B_{j,0}=\{x\in B_j:N(x)\cap D=\varnothing\},
+\]
+et, pour chaque \(i\in\{1,\ldots,p\}\), define
+\[
+B_{j,i}=\{x\in B_j:N(x)\cap D=A_i\}.
+\]
+These sets pourm a partition de \(B_j\).
+
+We construct a weighted bipartite graph \(H\) as follows:
+
+- The right side contains one vertex pour each component \(B_j\).
+- The left side contains one vertex pour each component \(A_i\), together with a private dummy vertex \(A_{j,0}\) pour each \(B_j\).
+- pour chaque nonempty \(B_{j,i}\), with \(i\geq1\), add an edge between \(A_i\) et \(B_j\), with weight
+  \[
+  w(A_i,B_j)=|B_{j,i}|.
+  \]
+- pour chaque nonempty \(B_{j,0}\), add an edge between \(A_{j,0}\) et \(B_j\), with weight
+  \[
+  w(A_{j,0},B_j)=|B_{j,0}|.
+  \]
+  Each dummy vertex \(A_{j,0}\) est unedjacent only to its corresponding \(B_j\).
+
+We compute a maximum-weight matching \(M\) in \(H\).
+
+**Correctness.** We prove that the maximum-weight matching gives a minimum-cardinality deletion set.
+
+**First direction: a matching gives a valid deletion set.**
+
+Consider any matching \(M\) in \(H\). We construct a deletion set \(X_M\) by considering each component \(B_j\):
+
+- If \(B_j\) is matched to \(A_i\), keep all sommets de \(B_{j,i}\) et delete all sommets de \(B_j\setminus B_{j,i}\).
+- If \(B_j\) is matched to its dummy vertex \(A_{j,0}\), keep all sommets de \(B_{j,0}\) et delete all sommets de \(B_j\setminus B_{j,0}\).
+- If \(B_j\) is unmatched, delete all sommets de \(B_j\).
+
+On montre que \(G-X_M\) est une union disjointe de cliques.
+
+chaque component \(A_i\) remains intact, Comme sommets de \(D\) cannot be deleted. If \(B_j\) is matched to \(A_i\), then \(A_i\cup B_{j,i}\) est une clique: both sets are cliques, et chaque vertex de \(B_{j,i}\) est unedjacent to chaque vertex de \(A_i\). If \(B_j\) is matched to its dummy vertex, the retained set \(B_{j,0}\) est une clique et has no neighbours in \(D\).
+
+Furthermore, distinct components \(A_i\) have no edges between them, et distinct components \(B_j\) have no edges between them. Finally, Comme \(M\) est une matching, no two distinct components \(B_j\) can be attached à la même \(A_i\). Thus the remaining graph est une union disjointe de cliques, et \(X_M\) est une valid deletion set.
+
+By construction, the number de retained sommets outside \(D\) is exactly the weight de the matching:
+\[
+|V\setminus(D\cup X_M)|=w(M).
+\]
+Consequently,
+\[
+|X_M|=|V\setminus D|-w(M).
+\]
+
+**Second direction: a valid deletion set gives a matching.**
+
+Let \(X\) be any valid deletion set, et let \(G-X\) be the resulting disjoint union de cliques.
+
+We first establish two properties.
+
+1. **At most one class de each \(B_j\) can contain retained sommets.**
+
+   Suppose, pour a contradiction, that two distinct classes contain retained sommets.
+
+   If \(x\in B_{j,0}\) et \(y\in B_{j,i}\), choose \(a\in A_i\). Comme \(B_j\) est une clique, \(xy\in E\). Moreover, \(ya\in E\), whereas \(xa\notin E\). Thus \(x,y,a\) induce a \(P_3\), a contradiction.
+
+   Otherwise, suppose \(x\in B_{j,i}\) et \(y\in B_{j,\ell}\), where \(i\neq\ell\). Choose \(a\in A_i\). Then \(xy\in E\) et \(xa\in E\), but \(ya\notin E\). Again, these trois sommets induce a \(P_3\), a contradiction.
+
+2. **At most one component \(B_j\) can retain sommets from \(B_{j,i}\), pour each fixed \(A_i\).**
+
+   Suppose two distinct components \(B_j\) et \(B_\ell\) both retain such sommets, say \(x\in B_{j,i}\) et \(y\in B_{\ell,i}\). Choose \(a\in A_i\). Then \(xa,ya\in E\), but \(xy\notin E\), Comme \(B_j\) et \(B_\ell\) are distinct composante connexes de \(G-D\). Hence \(x,a,y\) induce a \(P_3\), again a contradiction.
+
+We can now construct a matching \(M_X\) in \(H\):
+
+- If \(B_j\) retains sommets from \(B_{j,i}\), pour some \(i\geq1\), match \(B_j\) to \(A_i\).
+- If \(B_j\) retains sommets from \(B_{j,0}\), match \(B_j\) to its private dummy vertex \(A_{j,0}\).
+- If \(B_j\) retains no sommets, leave it unmatched.
+
+By the first property, each \(B_j\) is matched at most once. By the second property, each \(A_i\) is matched at most once. The dummy sommets are private, so they cannot create any additional conflicts. Ainsi, \(M_X\) is indeed a matching.
+
+The weight de this matching est unet least the number de sommets retained outside \(D\):
+\[
+w(M_X)\geq |V\setminus(D\cup X)|.
+\]
+Indeed, chaque selected edge counts the entire corresponding class \(B_{j,i}\) or \(B_{j,0}\), whereas the deletion set \(X\) may retain only part de that class.
+
+**Conclusion.**
+
+Let \(W\) be the weight de a maximum-weight matching in \(H\).
+
+By the first direction, this matching gives a valid deletion set de size
+\[
+|V\setminus D|-W.
+\]
+
+Conversely, by the second direction, chaque valid deletion set \(X\) gives a matching whose weight est unet least the number de sommets retained outside \(D\). Ainsi,
+\[
+W\geq |V\setminus(D\cup X)|,
+\]
+et hence
+\[
+|V\setminus D|-W\leq |X|.
+\]
+
+It follows that the minimum possible number de deletions is exactly
+\[
+\boxed{|V\setminus D|-W}.
+\]
+
+Thus, the original instance est une YES-instance if et only if
+\[
+\boxed{|V\setminus D|-W\leq k}.
+\]
+
+Comme maximum-weight bipartite matching can be computed in polynomial time, this gives a polynomial-time algorithm pour DC-disjoint. \(\square\)
+
+        \item By applying the safe reduction rules from Exercise 2(c), we obtain an equivalent DC-disjoint instance. As shown in Exercise 2(d), this instance can be solved in polynomial time by reducing it to a maximum-weight bipartite matching problem.
+
+Ainsi, DC-disjoint is solvable in polynomial time.
+
+Finally, by the iterative compression algorithm established in Exercise 2(a), polynomial-time solvability de DC-disjoint implies that DC can be solved in
+\[
+\boxed{O(2^k n^{O(1)})}
+\]
+time.
+
+Hence, **DC is fixed-parameter tractable when parameterized by \(k\)**. \(\square\)
     \end{enumerate}
+    % \begin{enumerate}
+    %     \item Soit \(v_1, \ldots, v_n\) un ordre arbitraire sur \(V\) et \(G_i = G[\{v_1, \ldots, v_i\}]\).
+    %     Pour \(i = \min(n, k+1)\), on peut deviner une solution initiale (ou traiter le cas \(n \le k\)).
+    %     En passant de \(G_i\) \`a \(G_{i+1}\) avec une solution \(S_i\) de taille au plus \(k\) pour \(G_i\), l'ensemble \(D_i = S_i \cup \{v_{i+1}\}\) v\'erifie \(|D_i| \le k + 1\) et \(G_{i+1} - D_i\) est une union disjointe de cliques.
+    %     Pour trouver une solution \(X\) de taille au plus \(k\) dans \(G_{i+1}\), on \'enum\`ere les \(2^{|D_i|} \le 2^{k+1}\) sous-ensembles \(Y \subseteq D_i\) (cetidats pour \(X \cap D_i\)) : on pose \(D'_i = D_i \setminus Y\) et on r\'esout \textsc{DC-disjoint} sur \((G_{i+1} - Y, D'_i, k - |Y|)\).
+    %     \item Comme \(X \cap D = \emptyset\), aucun sommet de \(D\) ne peut \^etre supprim\'e ; si \(G[D]\) n'est pas une union disjointe de cliques, il ne le sera toujours pas dans \(G - X\). L'instance \((G, D, k)\) est donc une instance qui renverra toujours \textsc{Faux}.
+    %     \item On rappelle qu'une r\`egle \(R\) transpourmant \(I = (G, D, k)\) en \(I' = (G', D', k')\) est s\^ure si \(I\) est positive si et seulement si \(I'\) l'est. 
+        
+    %     \begin{enumerate}
+    %         \item Commencons par montrer que \(R1\) est sure.
+    %         On pose \(I = (G, D, k)\). Soit \(x\) un sommet de \(V \setminus D\) adjacent à deux sommets appartenant à deux cliques distinctes de \(G[D]\). En appliquant \(R1\) sur ce sommet \(x\), on obtient une instance \(I' = (G', D', k')\) avec les transpourmations suivantes :
+    %         \begin{equation*}
+    %             \begin{aligned}
+    %                 G' &= G \setminus \{x\} \\
+    %                 D' &= D \text{, car } x\notin D \\
+    %                 k' &= k - 1
+    %             \end{aligned}
+    %         \end{equation*}
+    %         Supposons qu'il existe \(X \subseteq V\) de taille au plus \(k\) tel que \(X \cap D = \varnothing\) et tel que \(G - X\) est une union disjointe de cliques.
+    %         Si \(x \notin X\) alors \(G - X\) n'est pas une union disjointe de cliques, car \(x\) relie deux cliques disjointes (sauf en \(x\)). Donc \(x\in X\). Alors, \(X' = X \setminus \{x\}\) est de taille \(|X'| = k-1\) et comme \(X \cap D = \varnothing, X' \cap D = \varnothing\). Reste à vérifier que \(G' - X'\) est une union disjointe de cliques.
+
+    %         On sait que \(G - X\) est une union disjointe de cliques par hypothèse, alors \(G' - X\) aussi. Comme \(x \notin G'\), on a bien que \(G' - X'\) est une union disjointe de cliques. Le sens direct est vérifié.
+
+    %         Supposons maintenant qu'après application de \(R1\), on obtienne une instance \(I' = (G', D', k')\) qui admet une solution \(X'\) de taille au plus \(k'\). On pose alors \(G = G' \cup \{x\}\) où \(x\) est le sommet auquel on a appliqué \(R1\), \(D = D'\) et \(k = k' + 1\). Il est alors clair qu'en posant \(X = X' \cup \{x\}\), on obtient une solution à l'instance \(I = (G, D, k)\). La règle \(R1\) est donc sure.
+
+    %         \item Montrons que \(R2\) est sure.
+    %         On pose \(I = (G, D, k)\). Soit \(x\) un sommet de \(V \setminus D\) incident à certains mais pas tous les sommets d'une meme clique de \(G[D]\).
+    %         En appliquant \(R2\) sur ce sommet \(x\), on obtient une instance \(I' = (G', D', k')\) avec les transpourmations suivantes :
+    %         \begin{equation*}
+    %             \begin{aligned}
+    %                 G' &= G \setminus \{x\} \\
+    %                 D' &= D \text{, car } x\notin D \\
+    %                 k' &= k - 1.
+    %             \end{aligned}
+    %         \end{equation*}
+    %         La preuve du sens direct est identique à celle pour la règle \(R1\). On montre donc le sens indirect.
+
+    %         Supposons qu'après application de \(R2\), on obtienne une instance \(I' = (G', D', k')\) qui admet une solution \(X'\) de taille au plus \(k'\). On pose alors \(G = G' \cup \{x\}\) où \(x\) est le sommet auquel on a appliqué \(R2\), \(D = D'\) et \(k = k' + 1\). Il est alors clair qu'en posant \(X = X' \cup \{x\}\), on obtient une solution à l'instance \(I = (G, D, k)\). La règle \(R2\) est donc sure.
+    %     \end{enumerate}
+        
+    %     \item Construisons un algorithme qui permet d'appliquer les règles \(R1\) et \(R2\) en temps polynomial (en \(n\)).
+
+    %     \begin{cleanalgo}{ApplicationRegles}[][alg:algo2regles]
+    %         \kw{Entrée:} \(I = (G, D, k)\) avec \(G = (V, E)\) un graphe à \(n\) sommets, \(D\) un ensemble de sommets de \(G\) tel que \(G - D\) est une union disjointe de cliques, \(k\in\bb N\) \\
+    %         \kw{Sortie:} \(I' = (G', D, k')\) l'instance \(I\) après application des règles \(R1,R2\) définies plus haut\\[4pt]
+    %         {\color{AlgoBorder}\hrule height 0.4pt}\vspace{6pt}
+    %         On parcourt chaque sommet \(x\) de \(V \setminus D\) et on regarde ses voisins.\\
+    %         \kw{si} on peut appliquer \(R1\), \kw{alors} \(x\in X\) \\
+    %         \I \kw{renvoyer} \(ApplicationRegles(I = (G \setminus x, D, k-1))\)\\
+    %         \kw{si} on peut appliquer \(R2\), \kw{alors} \(x\in X\) \\
+    %         \I \kw{renvoyer} \(ApplicationRegles(I = (G \setminus x, D, k-1))\)\\
+    %         \kw{sinon} il n'existe aucun sommet sur lequel appliquer une règle\\
+    %         \I \kw{si} \(k \geq 0\) \kw{alors} on a gagné \\
+    %         \II \kw{renvoyer} \var{Vrai} \\
+    %         \I \kw{sinon} on a dépassé le budget \\
+    %         \II \kw{renvoyer} \var{Faux} \\
+    %         \I \kw{fin} \\
+    %         \kw{fin}
+    %     \end{cleanalgo}
+    %     Etudions la complexité de cet algorithme. Parcourir tous les sommets se fait en \(\O(n)\). Vérifier l'applicabilité d'une règle se fait en regardant le voisinage du sommet, faire l'intersection avec \(D\) et regarder si tous les sommets habitent dans une même composante connexe (dans quel cas on va vérifier l'applicabilité de la règle \(R2\) en temps \(\O(n)\)) ou non, dans quel cas on applique \(R1\). Tout cela se fait donc en \(\O(n^c)\) avec au plus \(c \leq 3\). A chaque fois qu'on applique une règle, on diminue \(k\) strictement, donc on a une complexité en \(k\cdot\O(n^c)\) soit un temps polynomial en \(n\).
+
+    %     \item \emph{a faire}
+        
+    %     \item \emph{\`A compl\'eter : assemblage de la r\'esolution polynomiale de \textsc{DC-disjoint} et de la compression it\'erative en temps \(2^k n^{O(1)}\) (en ajustant la taille de \(X\) \`a \(k\) si n\'ecessaire).}
+    % \end{enumerate}
 \end{td-sol}
