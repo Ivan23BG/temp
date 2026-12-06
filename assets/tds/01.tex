@@ -177,7 +177,7 @@ Dans les deux premiers exercices, on s'intéresse au problème suivant appelé \
         \vspace{0.2cm}
         Cependant, \(S_i\) peut contenir \(k+1\) sommets et n'est donc pas nécessairement une solution valide pour \(G_{i+1}\). On va donc devoir comprimer \(S_i\).
 
-        Pour chaque sous-ensemble \(Y\subseteq S_i\), On construit l'instance de DC-disjoint suivante :
+        Pour chaque sous-ensemble \(Y\subseteq S_i\), on construit l'instance de DC-disjoint suivante :
         \begin{equation*}
             G'=G_{i+1}-Y,\qquad
             D'=S_i\setminus Y,\qquad
@@ -295,7 +295,7 @@ Dans les deux premiers exercices, on s'intéresse au problème suivant appelé \
             a\in A\cap N(x),\qquad b\in B\cap N(x).
         \end{equation*}
 
-        Comme \(A\) et \(B\) sont des composantes connexes distinctes de \(G[D]\), On a \(ab\notin E\). Ainsi, \(a-x-b\) est un \(P_3\) induit.
+        Comme \(A\) et \(B\) sont des composantes connexes distinctes de \(G[D]\), on a \(ab\notin E\). Ainsi, \(a-x-b\) est un \(P_3\) induit.
 
         Comme chaque solution valide \(X\) satisfait \(X\cap D=\varnothing\), ni \(a\) ni \(b\) ne peuvent être supprimés. Donc chaque solution valide doit contenir \(x\).
 
@@ -628,7 +628,100 @@ Dans les deux premiers exercices, on s'intéresse au problème suivant appelé \
             \iff
             H\text{ admet une coloration respectant les listes}.
         \end{equation*}
-        \item % [Solution de la question 3]
-        \item % [Solution de la question 4]
+
+        \vspace{0.4cm}
+        \item On a construit une instance \(H\) de LIST COLORING à partir d'une instance \((G,k)\) de CLIQUE.
+
+        Considérons l'ensemble
+        \begin{equation*}
+            K=\{s_1,\ldots,s_k\}.
+        \end{equation*}
+
+        Par construction, les seules arêtes de \(H\) relient un sommet \(s_i\) à un sommet \(z_{i,j,u,v}\) (ou un sommet \(s_j\) à ce même sommet). Il n'existe aucune autre arête dans \(H\).
+
+        Ainsi, chaque arête de \(H\) possède au moins une extrémité dans \(K\). Par conséquent, \(K\) est une couverture de sommets de \(H\), de taille
+        \begin{equation*}
+            |K|=k.
+        \end{equation*}
+
+        En notant \(\tau(H)\) la taille d'une couverture minimale de sommets de \(H\), on obtient donc
+        \begin{equation*}
+            \tau(H)\leq k.
+        \end{equation*}
+        
+        La construction de \(H\) crée exactement \(k\) sommets \(s_i\).
+
+        Pour chaque paire d'indices \(i<j\), et pour chaque couple \((u,v)\in V^2\), on crée au plus un sommet \(z_{i,j,u,v}\). Le nombre de ces sommets est donc majoré par
+        \begin{equation*}
+            \binom{k}{2}|V|^2.
+        \end{equation*}
+
+        En posant \(n=|V|\), on obtient
+        \begin{equation*}
+            |V(H)|\leq k+\binom{k}{2}n^2
+            =O(k^2n^2).
+        \end{equation*}
+
+        Chaque sommet \(z_{i,j,u,v}\) possède exactement deux arêtes incidentes, et il n'existe aucune autre arête. Ainsi,
+        \begin{equation*}
+            |E(H)|=O(k^2n^2).
+        \end{equation*}
+
+        Pour construire \(H\), il suffit de parcourir les paires \(i<j\) et les couples \((u,v)\in V^2\), puis de vérifier si \(u=v\) ou \(uv\notin E\). Ces opérations peuvent être effectuées en temps polynomial dans la taille de l'instance initiale.
+
+        La réduction est donc polynomiale et produit une instance de taille polynomiale.
+
+        On a démontré à la question~\ref{exo3:q2} que
+        \[
+        G\text{ contient une clique de taille }k
+        \iff
+        H\text{ admet une coloration respectant les listes}.
+        \]
+
+        De plus, on a montré que la taille du paramètre vérifie
+        \begin{equation*}
+            \tau(H)\leq k,
+        \end{equation*}
+        où \(k\) est le paramètre de l'instance initiale de CLIQUE.
+
+        La construction constitue donc une réduction de CLIQUE vers LIST COLORING, paramétré par la taille d'une couverture minimale de sommets.
+
+        Or, CLIQUE paramétré par la taille de la clique recherchée est \(W[1]\)-difficile (source: internet). Par conséquent, LIST COLORING paramétré par \(\tau(H)\) est également \(W[1]\)-difficile.
+
+        Ainsi,
+        \begin{equation*}
+            \text{LIST COLORING paramétré par }\tau(H)
+            \text{ est }W[1]\text{-difficile}.
+        \end{equation*}
+        \item J'ai une réduction qui montre que LIST COLORING paramétré par le nombre total \(q\) de couleurs est para-NP-difficile, donc plus difficile que FPT et XP.
+        
+        Pour cela, on fait une réduction à partir du problème d 3-COLORING, qui est NP-complet.
+
+        Soit \(G=(V,E)\) une instance de 3-COLORING. On construit une instance \((G,L)\) de LIST COLORING en conservant le même graphe et en attribuant à chaque sommet la liste
+        \begin{equation*}
+            L(v)=\{1,2,3\},\qquad \forall v\in V.
+        \end{equation*}
+
+        Le nombre total de couleurs disponibles dans cette instance est donc exactement
+        \begin{equation*}
+            q=\left|\bigcup_{v\in V}L(v)\right|=3.
+        \end{equation*}
+
+        Par construction, \(G\) admet une coloration propre avec au plus trois couleurs si et seulement si l'instance \((G,L)\) admet une coloration respectant les listes. La transformation est donc polynomiale et préserve la validité ou non de l'instance.
+
+        On a ainsi montré que LIST COLORING reste NP-difficile même lorsque le paramètre \(q\) est fixé à \(3\).
+
+        En particulier, supposons que LIST COLORING appartienne à XP pour le paramètre \(q\). Il existerait alors un algorithme en
+        \begin{equation*}
+            \O(n^{f(q)}),
+        \end{equation*}
+
+        où \(f\) est une fonction du paramètre. Pour \(q=3\), cette complexité devient
+        \begin{equation*}
+            \O(n^{f(3)}),
+        \end{equation*}
+        qui est polynomiale puisque \(f(3)\) est une constante. On obtiendrait donc un algorithme polynomial pour 3-COLORING, ce qui impliquerait \(P=NP\).
+
+        Par conséquent, sauf si \(P=NP\), LIST COLORING paramétré par le nombre total de couleurs \(q\) n'appartient pas à XP. Comme \(FPT\subseteq XP\), il n'appartient pas non plus à FPT.
     \end{enumerate}
 \end{td-sol}
